@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CutCut 像素切割动画生成器 | 图片转果冻切割视频 · FiresChain</title>
+  <meta name="description" content="用 CutCut 把照片或插画变成像素果冻切割动画。自选刀具、回弹、音效和画幅，在浏览器本地预览并免费导出 MP4 或 WebM 视频，图片无需上传服务器。">
+  <link rel="canonical" href="https://fireschain.org/cutcut/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FiresChain">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:url" content="https://fireschain.org/cutcut/">
+  <meta property="og:title" content="CutCut 像素切割动画生成器 · FiresChain">
+  <meta property="og:description" content="让照片变成一块会回弹的像素果冻。选好刀具和切割音效，在浏览器中预览并导出视频。">
+  <meta property="og:image" content="https://fireschain.org/cutcut/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CutCut 编辑器中的橘猫像素切割动画与视频设置">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CutCut",
+    "alternateName": "像素切割动画生成器",
+    "url": "https://fireschain.org/cutcut/",
+    "description": "将图片转换为带音效的像素果冻切割动画，在浏览器本地预览和导出视频。",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any",
+    "inLanguage": ["zh-CN", "zh-TW", "en", "ja"],
+    "screenshot": "https://fireschain.org/cutcut/share.png",
+    "publisher": {"@type": "Organization", "name": "FiresChain", "url": "https://fireschain.org/"},
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"}
+  }
+  </script>
+  <meta name="theme-color" content="#f5f7fa">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23315edb'%3E%3Cpath d='M2 14A11 11 0 0 1 13 3h10l-6 13h-2v4L7 37a11 11 0 0 1-5-9zm8 23 6-13h7l5-10h10v13a10 10 0 0 1-10 10z'/%3E%3Crect x='28' y='1' width='10' height='10' rx='2' transform='rotate(12 33 6)'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css?v=tools1">
+  <script>
+    (() => {
+      const key = 'fireschain-demo-theme';
+      function applyTheme(dark) {
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#15181e' : '#f5f7fa';
+        document.getElementById('themeBtn')?.setAttribute('aria-pressed', String(dark));
+      }
+      try { applyTheme(localStorage.getItem(key) === 'dark'); } catch { applyTheme(false); }
+      document.addEventListener('DOMContentLoaded', () => {
+        const button = document.getElementById('themeBtn');
+        button.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
+        button.addEventListener('click', () => {
+          applyTheme(document.documentElement.dataset.theme !== 'dark');
+          try { localStorage.setItem(key, document.documentElement.dataset.theme); } catch {}
+        });
+      });
+      window.addEventListener('storage', event => {
+        if (event.key === key) applyTheme(event.newValue === 'dark');
+      });
+    })();
+  </script>
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.7Q6 2 8.5 3.5l12 7q2 1.5 0 3l-12 7Q6 22 6 19.3Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.6"/></symbol>
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+    <symbol id="restart" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.3 7"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="collapse" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+    <symbol id="cropIcon" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z"/><path d="m8.5 11.5 2.5 2.6 4.7-5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  </svg>
+  <header>
+    <a class="brand" href="https://fireschain.org/tools/" aria-label="工具目录" title="工具目录">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Tools</span>
+    </a>
+    <h1>CutCut<span class="descriptor">像素切割</span>
+    </h1>
+    <div class="privacy"><svg aria-hidden="true"><use href="#shield"/></svg>仅在本地处理</div>
+    <label class="languages">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></svg>
+      <select id="language" aria-label="语言">
+        <option value="zh-CN" lang="zh-CN">简体中文</option>
+        <option value="zh-TW" lang="zh-TW">繁體中文</option>
+        <option value="en" lang="en">English</option>
+        <option value="ja" lang="ja">日本語</option>
+      </select>
+    </label>
+    <button id="themeBtn" aria-label="深色模式" title="深色模式" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    </button>
+    <button id="helpBtn" class="quiet" aria-label="使用说明" title="使用说明"><svg aria-hidden="true"><use href="#help"/></svg>使用说明</button>
+  </header>
+  <main class="wrap">
+    <section id="player" aria-label="动画预览">
+      <canvas id="screen" width="1440" height="1080" aria-label="切割动画，点击播放或暂停"></canvas>
+      <div class="transport">
+        <button id="playBtn" class="icon" aria-label="播放" title="播放（空格）"><svg><use href="#play"/></svg></button>
+        <button id="restartBtn" class="icon" aria-label="从头播放" title="从头播放"><svg><use href="#restart"/></svg></button>
+        <input id="seek" type="range" min="0" max="1000" value="0" aria-label="播放进度" aria-valuetext="00:00 / 00:30">
+        <div class="time"><span id="current">00:00</span><span class="slash">/</span><span id="total">00:30</span></div>
+        <button id="soundBtn" class="icon" aria-pressed="true" aria-label="切割音效" title="关闭音效（含导出）"><svg><use href="#volume"/></svg></button>
+        <button id="expandBtn" class="icon" aria-label="全屏" title="全屏"><svg><use href="#expand"/></svg></button>
+      </div>
+    </section>
+    <aside aria-label="编辑">
+      <div id="tabs" role="tablist" aria-label="创作设置">
+        <button role="tab" id="imageTab" aria-controls="images" aria-selected="true">图片</button>
+        <button role="tab" id="knifeTab" aria-controls="blades" aria-selected="false" tabindex="-1">刀具</button>
+        <button role="tab" id="captionTab" aria-controls="copy" aria-selected="false" tabindex="-1">文案</button>
+        <button role="tab" id="audioTab" aria-controls="audio" aria-selected="false" tabindex="-1">音效</button>
+        <button role="tab" id="videoTab" aria-controls="video" aria-selected="false" tabindex="-1">视频</button>
+      </div>
+      <div class="panels">
+      <section class="material" role="tabpanel" id="images" aria-labelledby="imageTab">
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/avif,image/bmp" multiple hidden>
+        <button id="uploadBtn">
+            <svg class="uploadArt" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/>
+              <path d="m3 17 5-4 3 2 5-6 5 5"/>
+            </svg>
+            <strong>上传或拖入图片</strong>
+            <small>JPG、PNG、WebP</small>
+        </button>
+        <div class="labelLine subhead">
+          <button id="sampleLabel" aria-pressed="true">示例图片</button>
+          <button id="recentBtn" aria-pressed="false" hidden>最近使用</button>
+          <button id="recropBtn" class="inline" hidden><svg aria-hidden="true"><use href="#cropIcon"/></svg>重新裁剪</button>
+          <button id="manageBtn" class="inline" hidden>管理</button>
+        </div>
+        <div id="samples" role="group" aria-labelledby="sampleLabel"></div>
+        <div id="recent" role="group" aria-labelledby="recentBtn" hidden></div>
+      </section>
+      <section role="tabpanel" id="blades" aria-labelledby="knifeTab" inert>
+        <div class="labelLine">刀具样式 <label><input id="showBlade" type="checkbox" checked>显示刀具</label></div>
+        <div id="knife" class="choices" role="group" aria-label="刀具样式">
+          <button value="chef" aria-pressed="true"><canvas width="240" height="94"></canvas>主厨刀</button>
+          <button value="cleaver" aria-pressed="false"><canvas width="240" height="94"></canvas>中式菜刀</button>
+          <button value="ceramic" aria-pressed="false"><canvas width="240" height="94"></canvas>陶瓷刀</button>
+        </div>
+        <div class="row"><label for="tilt">刀面倾角</label><input type="range" min="-20" max="20" value="0" id="tilt"><output for="tilt" id="degrees">0°</output></div>
+        <div class="row"><label for="bounce">果冻回弹</label><input type="range" min="0" max="150" value="100" step="5" id="bounce"><output for="bounce" id="strength">100%</output></div>
+        <div class="row"><span>台面</span><div id="board" role="group" aria-label="台面" class="options">
+          <button value="maple" aria-pressed="true">枫木</button><button value="walnut" aria-pressed="false">胡桃木</button><button value="stone" aria-pressed="false">白石</button>
+        </div></div>
+      </section>
+      <section role="tabpanel" id="copy" aria-labelledby="captionTab" inert>
+        <div class="labelLine"><label for="title">顶部文案</label><button class="inline" id="introBtn">看开头</button></div>
+        <input class="caption" type="text" id="title" maxlength="32" placeholder="留空不显示" autocomplete="off">
+        <div class="labelLine"><label for="answer">结尾揭晓</label><button class="inline" id="endingBtn">看结尾</button></div>
+        <input class="caption" type="text" id="answer" maxlength="32" placeholder="填写答案或寄语，可留空" autocomplete="off">
+        <div class="row"><span>计数器</span><div class="options" id="counter" role="group" aria-label="计数器">
+          <button value="both" aria-pressed="false">全部</button><button value="cuts" aria-pressed="false">刀数</button>
+          <button value="pixels" aria-pressed="false">像素</button><button value="off" aria-pressed="true">无</button>
+        </div></div>
+        <label class="audioToggle"><input id="reveal" type="checkbox" checked>结尾显示高清原图</label>
+      </section>
+      <section role="tabpanel" id="audio" aria-labelledby="audioTab" inert>
+        <div class="labelLine">切割音效 <button id="audition" class="inline"><svg><use href="#play"/></svg>试听</button></div>
+        <div id="profile" class="choices" role="group" aria-label="音效风格">
+          <button value="jelly" aria-pressed="true"><svg viewBox="0 0 50 24"><path d="M3 10v4m5-12v20m5-18v16m5-12v8m5-5v2m5-8v14m5-12v10m5-8v6m5-4v2m5-5v8"/></svg>果冻</button>
+          <button value="natural" aria-pressed="false"><svg viewBox="0 0 50 24"><path d="M3 10v4m5-9v14m5-17v20m5-14v8m5-10v12m5-14v16m5-11v6m5-8v10m5-8v6m5-5v4"/></svg>自然</button>
+          <button value="crisp" aria-pressed="false"><svg viewBox="0 0 50 24"><path d="M3 10v4m5-13v22m5-15v8m5-6v4m5-11v18m5-13v8m5-5v2m5-11v20m5-13v6m5-4v2"/></svg>清脆</button>
+          <button value="soft" aria-pressed="false"><svg viewBox="0 0 50 24"><path d="M3 11v2m5-5v8m5-10v12m5-13v14m5-11v8m5-6v4m5-5v6m5-8v10m5-8v6m5-4v2"/></svg>轻柔</button>
+        </div>
+        <div class="row"><label for="volumeLevel">音量</label><input type="range" min="0" max="100" value="100" id="volumeLevel"><output for="volumeLevel" id="percent">100%</output></div>
+        <label class="audioToggle"><input id="enableAudio" type="checkbox" checked>预览和导出时开启音效</label>
+      </section>
+      <section role="tabpanel" id="video" aria-labelledby="videoTab" inert>
+        <div class="labelLine">画面比例 <output id="dimensions">1440 × 1080</output></div>
+        <div id="ratio" role="group" aria-label="画面比例" class="choices">
+          <button value="4:3" aria-pressed="true"><i style="width:30px;height:22px"></i>4:3</button>
+          <button value="16:9" aria-pressed="false"><i style="width:36px;height:20px"></i>16:9</button>
+          <button value="1:1" aria-pressed="false"><i style="width:23px;height:23px"></i>1:1</button>
+          <button value="9:16" aria-pressed="false"><i style="width:16px;height:28px"></i>9:16</button>
+        </div>
+        <div class="row"><span>分辨率</span><div class="options" id="quality" role="group" aria-label="分辨率">
+          <button value="720" aria-pressed="false">720p</button><button value="1080" aria-pressed="true">1080p</button><button value="1440" aria-pressed="false">1440p</button>
+        </div></div>
+        <div class="row"><span>帧率</span><div class="options" id="fps" role="group" aria-label="帧率">
+          <button value="24" aria-pressed="false">24 fps</button><button value="30" aria-pressed="true">30 fps</button><button value="60" aria-pressed="false">60 fps</button>
+        </div></div>
+      </section>
+      </div>
+      <section class="settings">
+        <div class="labelLine"><h2>动画设置</h2><button id="resetBtn" class="inline" title="保留图片并恢复默认设置"><svg aria-hidden="true"><use href="#restart"/></svg>恢复默认</button></div>
+        <div class="row"><span>切割精度</span><div class="options" id="size" role="group" aria-label="切割精度">
+          <button value="32" aria-pressed="false">32×32</button>
+          <button value="64" aria-pressed="false">64×64</button>
+          <button value="128" aria-pressed="true">128×128</button>
+        </div></div>
+        <div class="row"><span>播放速度</span><div class="options" id="speed" role="group" aria-label="播放速度">
+          <button value="0.5" aria-pressed="false">0.5×</button>
+          <button value="1" aria-pressed="true">1×</button>
+          <button value="1.5" aria-pressed="false">1.5×</button>
+          <button value="2" aria-pressed="false">2×</button>
+        </div></div>
+      </section>
+      <div class="actions">
+        <button id="summary" title="调整视频规格"><span id="spec"></span><svg aria-hidden="true"><use href="#next"/></svg></button>
+        <button id="saveBtn" class="primary"><svg aria-hidden="true"><use href="#download"/></svg>导出视频</button>
+      </div>
+    </aside>
+  </main>
+  <dialog id="gallery" aria-labelledby="galleryTitle">
+    <button class="icon close" aria-label="关闭"><svg><use href="#close"/></svg></button>
+    <h2 id="galleryTitle">图片历史</h2>
+    <p>仅在此浏览器保留最近 12 张图片，可随时删除。</p>
+    <div id="galleryGrid"></div>
+    <button class="quiet" id="clearHistory">清空记录</button>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <button class="icon close" aria-label="关闭"><svg><use href="#close"/></svg></button>
+    <h2 id="guideTitle">使用说明</h2>
+    <dl>
+      <dt>选图</dt><dd>上传图片，拖动和缩放来取景，或直接选用示例。图片只在本机处理。</dd>
+      <dt>历史记录</dt><dd>仅在此浏览器保留最近 12 张图片，可随时删除。</dd>
+      <dt>预览</dt><dd>点击画面或按空格键播放、暂停。拖动进度条可以查看任意一刀。</dd>
+      <dt>调整</dt><dd>在「刀具」里调整回弹和台面，在「文案」里设置提问、答案和计数。文字留空即可隐藏。</dd>
+      <dt>导出</dt><dd>在「视频」里选择画幅和画质。默认从头导出 MP4，部分浏览器使用 WebM。静音设置会应用到成片，导出时请保持页面可见。</dd>
+    </dl>
+  </dialog>
+  <dialog id="cropper" aria-labelledby="cropTitle">
+    <button class="icon close" aria-label="取消裁剪"><svg><use href="#close"/></svg></button>
+    <h2 id="cropTitle">调整画面</h2>
+    <canvas width="512" height="512" id="crop" tabindex="0" aria-label="拖动或用方向键移动图片"></canvas>
+    <div class="zoom"><label for="zoom">缩放</label><input type="range" id="zoom" min="1" max="4" step="0.01" value="1" aria-label="图片缩放"><output for="zoom" id="zoomValue">100%</output></div>
+    <button class="primary" id="confirm">使用图片</button>
+    <button class="quiet" id="skip" hidden>跳过</button>
+  </dialog>
+  <dialog id="exporting" aria-labelledby="exportTitle">
+    <h2 id="exportTitle">正在导出视频</h2>
+    <p role="status" id="exportStatus"></p>
+    <progress aria-label="导出进度" value="0" max="1"></progress>
+    <video hidden playsinline controls></video>
+    <a class="primary" id="downloadLink" hidden>保存视频</a>
+    <button class="close quiet" id="cancelExport">取消导出</button>
+  </dialog>
+  <div id="notice" role="alert" hidden></div>
+  <script src="vendor/mp4-muxer.js"></script>
+  <script src="presets.js"></script>
+  <script src="foley.js"></script>
+  <script src="sound.js"></script>
+  <script src="tiles.js"></script>
+  <script src="motion.js"></script>
+  <script src="gel.js"></script>
+  <script src="knife.js"></script>
+  <script src="i18n.js?v=tools1"></script>
+  <script src="history.js"></script>
+  <script src="scene.js?v=local2"></script>
+  <script src="export.js"></script>
+  <script src="app.js?v=local2"></script>
+</body>
+</html>
